@@ -32,15 +32,16 @@ function card(it){
     '</div></article>';
 }
 
+var visible=[];
 function render(){
   var q=fold($('q').value.trim()),g=sel.value,fk=$('fkm').checked,fs=$('fst').checked,terms=q.split(/\s+/).filter(Boolean);
-  var html='',n=0;
+  var html='',n=0;visible=[];
   gids.forEach(function(gid){
     if(g!==''&&String(gid)!==g)return;
     var list=groups[gid].filter(function(it){
       if(fk&&!it.p[7])return false; if(fs&&!(it.p[8]>0))return false;
       for(var k=0;k<terms.length;k++)if(it.key.indexOf(terms[k])<0)return false; return true});
-    if(!list.length)return; n+=list.length;
+    if(!list.length)return; n+=list.length; list.forEach(function(it){visible.push(it.i)});
     html+='<section><h2>'+esc(G[gid])+' <small>'+list.length+' mã</small></h2><div class="grid">'+list.map(card).join('')+'</div></section>';
   });
   $('list').innerHTML=html||'<p class="empty">Không tìm thấy sản phẩm phù hợp. Nhắn Nghĩa để được hỗ trợ.</p>';
@@ -64,10 +65,41 @@ function setQty(i,v){
 $('list').addEventListener('click',function(e){
   var b=e.target.closest('button[data-a]'),art=e.target.closest('.p');if(!art)return;var i=+art.dataset.i,p=items[i].p;
   if(b){var q=cart[p[0]]||0,s=step(p);setQty(i,b.dataset.a==='+'?q+s:q-s);return}
-  if(e.target.tagName==='IMG'&&e.target.closest('.pi')){var lb=$('lb');lb.querySelector('img').src=e.target.src;lb.querySelector('p').textContent=p[0]+' – '+p[1];lb.hidden=false}
+  if(e.target.closest('.pi'))openLb(i);
 });
 $('list').addEventListener('change',function(e){if(e.target.dataset.a==='set'){var i=+e.target.closest('.p').dataset.i;setQty(i,parseInt(e.target.value,10))}});
-$('lb').addEventListener('click',function(){this.hidden=true});
+
+/* Xem ảnh: lướt trái/phải sang sản phẩm khác trong danh sách đang hiển thị */
+var lbPos=0,lb=$('lb'),box=$('lbImg');
+function stockTxt(p){return p[8]==null?'<span class="st no">Tồn kho: hỏi lại</span>':(p[8]>0?'<span class="st">Còn '+vn(p[8])+' '+(p[3]==='PCS'?'cái':esc(p[3].toLowerCase()))+'</span>':'<span class="st no">Tạm hết hàng</span>')}
+function showLb(){
+  var it=items[visible[lbPos]],p=it.p;
+  box.innerHTML=(p[9]!=null?'<img src="img/'+p[9]+'.jpg" alt="'+esc(p[0])+'">':'<div class="no">Chưa có ảnh</div>')+(p[7]?'<span class="bd">'+esc(kmBadge(p[7]))+'</span>':'');
+  var qc=[];if(p[3])qc.push('ĐVT: '+esc(p[3]));if(p[4])qc.push('QC bán: '+esc(p[4]));if(p[5])qc.push('Thùng: '+esc(p[5]));
+  $('lbInfo').innerHTML='<div class="code">'+esc(p[0])+'</div><div class="nm">'+esc(p[1])+'</div><div class="qc">'+qc.join(' · ')+'</div>'+
+    '<div class="row2"><div class="pr"><small>Giá niêm yết</small>'+vn(p[6])+'đ</div>'+(p[7]?'<div class="km">'+esc(kmText(p[7]))+'</div>':'')+'</div>'+stockTxt(p);
+  $('lbN').textContent=(lbPos+1)+' / '+visible.length;
+  $('lbPrev').disabled=lbPos<=0;$('lbNext').disabled=lbPos>=visible.length-1;
+  [visible[lbPos-1],visible[lbPos+1]].forEach(function(j){if(j!=null&&items[j].p[9]!=null)(new Image()).src='img/'+items[j].p[9]+'.jpg'});
+}
+function openLb(i){lbPos=Math.max(0,visible.indexOf(i));showLb();lb.hidden=false;document.body.style.overflow='hidden';try{history.pushState({lb:1},'')}catch(e){}}
+function closeLb(fromPop){if(lb.hidden)return;lb.hidden=true;document.body.style.overflow='';
+  var el=document.querySelector('.p[data-i="'+visible[lbPos]+'"]');if(el)el.scrollIntoView({block:'center'});
+  if(!fromPop){try{if(history.state&&history.state.lb)history.back()}catch(e){}}}
+function go(d){var n=lbPos+d;if(n<0||n>=visible.length){box.style.transform='';return}
+  box.style.transform='translateX('+(d>0?-40:40)+'px)';box.style.opacity='0';
+  setTimeout(function(){lbPos=n;showLb();box.classList.add('drag');box.style.transform='translateX('+(d>0?40:-40)+'px)';
+    requestAnimationFrame(function(){requestAnimationFrame(function(){box.classList.remove('drag');box.style.transform='';box.style.opacity='1'})})},150)}
+$('lbPrev').onclick=function(e){e.stopPropagation();go(-1)};
+$('lbNext').onclick=function(e){e.stopPropagation();go(1)};
+$('lbX').onclick=function(){closeLb()};
+window.addEventListener('popstate',function(){closeLb(true)});
+document.addEventListener('keydown',function(e){if(lb.hidden)return;if(e.key==='ArrowRight')go(1);else if(e.key==='ArrowLeft')go(-1);else if(e.key==='Escape')closeLb()});
+var sx=0,sy=0,dx=0,drag=false;
+lb.addEventListener('touchstart',function(e){var t=e.touches[0];sx=t.clientX;sy=t.clientY;dx=0;drag=true;box.classList.add('drag')},{passive:true});
+lb.addEventListener('touchmove',function(e){if(!drag)return;var t=e.touches[0];dx=t.clientX-sx;if(Math.abs(dx)>Math.abs(t.clientY-sy))box.style.transform='translateX('+dx+'px)'},{passive:true});
+lb.addEventListener('touchend',function(){if(!drag)return;drag=false;box.classList.remove('drag');
+  if(dx<-50)go(1);else if(dx>50)go(-1);else box.style.transform=''});
 
 function sheet(){
   var codes=Object.keys(cart),h='',t=0;

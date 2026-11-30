@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#d61e28">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <header class="hd">
@@ -63,9 +63,18 @@
   </div>
 </div>
 
-<div id="lb" class="lb" hidden><img alt=""><p></p></div>
+<div id="lb" class="lb" hidden>
+  <div class="lb-top"><span id="lbN"></span><button type="button" id="lbX" aria-label="Đóng">✕</button></div>
+  <div class="lb-stage" id="lbStage">
+    <button type="button" class="lb-nav prev" id="lbPrev" aria-label="Sản phẩm trước">‹</button>
+    <div class="lb-img" id="lbImg"></div>
+    <button type="button" class="lb-nav next" id="lbNext" aria-label="Sản phẩm sau">›</button>
+  </div>
+  <div class="lb-info" id="lbInfo"></div>
+  <p class="lb-hint">Lướt trái / phải để xem sản phẩm khác</p>
+</div>
 
 <script src="du-lieu.js?v=1"></script>
-<script src="app.js?v=1"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>
