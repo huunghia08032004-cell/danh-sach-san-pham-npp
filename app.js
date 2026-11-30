@@ -1,11 +1,11 @@
 (function(){
-// SP: [mã, tên, nhóm, ĐVT, QC bán, đóng thùng, giá niêm yết, KM T11, tồn NPP, ảnh]
+// SP: [mã, tên, nhóm, ĐVT, QC bán, đóng thùng, giá niêm yết, KM (CK theo file NPP), tồn NPP, ảnh]
 var $=function(id){return document.getElementById(id)};
 function vn(n){return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.')}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function fold(s){return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d')}
 function kmBadge(k){return !k?'':(/%$/.test(k)?'−'+k:k)}
-function kmText(k){return !k?'':(/%$/.test(k)?'KM T11: giảm '+k:'KM T11: '+k)}
+function kmText(k){return !k?'':(/%$/.test(k)?'KM: giảm '+k:'KM: '+k)}
 function step(p){return typeof p[4]==='number'&&p[4]>0?p[4]:1}
 
 var items=SP.map(function(p,i){return {p:p,i:i,key:fold(p[0]+' '+p[1])}});
