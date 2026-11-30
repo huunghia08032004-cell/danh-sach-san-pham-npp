@@ -22,7 +22,7 @@ function card(it){
   var st=p[8]==null?'<span class="st no">Tồn kho: hỏi lại</span>':(p[8]>0?'<span class="st">Còn '+vn(p[8])+' '+(p[3]==='PCS'?'cái':esc(p[3].toLowerCase()))+'</span>':'<span class="st no">Tạm hết hàng</span>');
   var qc=[];if(p[3])qc.push('ĐVT: '+esc(p[3]));if(p[4])qc.push('QC bán: '+esc(p[4]));if(p[5])qc.push('Thùng: '+esc(p[5]));
   return '<article class="p" data-i="'+it.i+'">'+
-    '<div class="pi">'+(img?'<img loading="lazy" src="img/'+p[9]+'.jpg" alt="'+esc(p[0])+'">':'<div class="no">Chưa có ảnh</div>')+
+    '<div class="pi">'+(img?'<img loading="lazy" src="img/t/'+p[9]+'.jpg" alt="'+esc(p[0])+'">':'<div class="no">Chưa có ảnh</div>')+
       (p[7]?'<span class="bd">'+esc(kmBadge(p[7]))+'</span>':'')+'</div>'+
     '<div class="pb"><div class="code">'+esc(p[0])+'</div><div class="nm">'+esc(p[1])+'</div>'+
       '<div class="qc">'+qc.join(' · ')+'</div>'+
@@ -74,13 +74,13 @@ var lbPos=0,lb=$('lb'),box=$('lbImg');
 function stockTxt(p){return p[8]==null?'<span class="st no">Tồn kho: hỏi lại</span>':(p[8]>0?'<span class="st">Còn '+vn(p[8])+' '+(p[3]==='PCS'?'cái':esc(p[3].toLowerCase()))+'</span>':'<span class="st no">Tạm hết hàng</span>')}
 function showLb(){
   var it=items[visible[lbPos]],p=it.p;
-  box.innerHTML=(p[9]!=null?'<img src="img/'+p[9]+'.jpg" alt="'+esc(p[0])+'">':'<div class="no">Chưa có ảnh</div>')+(p[7]?'<span class="bd">'+esc(kmBadge(p[7]))+'</span>':'');
+  box.innerHTML=(p[9]!=null?'<img src="img/h/'+p[9]+'.jpg" alt="'+esc(p[0])+'">':'<div class="no">Chưa có ảnh</div>')+(p[7]?'<span class="bd">'+esc(kmBadge(p[7]))+'</span>':'');
   var qc=[];if(p[3])qc.push('ĐVT: '+esc(p[3]));if(p[4])qc.push('QC bán: '+esc(p[4]));if(p[5])qc.push('Thùng: '+esc(p[5]));
   $('lbInfo').innerHTML='<div class="code">'+esc(p[0])+'</div><div class="nm">'+esc(p[1])+'</div><div class="qc">'+qc.join(' · ')+'</div>'+
     '<div class="row2"><div class="pr"><small>Giá niêm yết</small>'+vn(p[6])+'đ</div>'+(p[7]?'<div class="km">'+esc(kmText(p[7]))+'</div>':'')+'</div>'+stockTxt(p);
   $('lbN').textContent=(lbPos+1)+' / '+visible.length;
   $('lbPrev').disabled=lbPos<=0;$('lbNext').disabled=lbPos>=visible.length-1;
-  [visible[lbPos-1],visible[lbPos+1]].forEach(function(j){if(j!=null&&items[j].p[9]!=null)(new Image()).src='img/'+items[j].p[9]+'.jpg'});
+  [visible[lbPos-1],visible[lbPos+1]].forEach(function(j){if(j!=null&&items[j].p[9]!=null)(new Image()).src='img/h/'+items[j].p[9]+'.jpg'});
 }
 function openLb(i){lbPos=Math.max(0,visible.indexOf(i));showLb();lb.hidden=false;document.body.style.overflow='hidden';try{history.pushState({lb:1},'')}catch(e){}}
 function closeLb(fromPop){if(lb.hidden)return;lb.hidden=true;document.body.style.overflow='';
