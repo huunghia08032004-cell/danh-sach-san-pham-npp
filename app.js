@@ -1,0 +1,94 @@
+(function(){
+// SP: [mã, tên, nhóm, ĐVT, QC bán, đóng thùng, giá niêm yết, KM T11, tồn NPP, ảnh]
+var $=function(id){return document.getElementById(id)};
+function vn(n){return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.')}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function fold(s){return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d')}
+function kmBadge(k){return !k?'':(/%$/.test(k)?'−'+k:k)}
+function kmText(k){return !k?'':(/%$/.test(k)?'KM T11: giảm '+k:'KM T11: '+k)}
+function step(p){return typeof p[4]==='number'&&p[4]>0?p[4]:1}
+
+var items=SP.map(function(p,i){return {p:p,i:i,key:fold(p[0]+' '+p[1])}});
+var cart={};try{cart=JSON.parse(localStorage.getItem('npp_cart')||'{}')||{}}catch(e){cart={}}
+function save(){try{localStorage.setItem('npp_cart',JSON.stringify(cart))}catch(e){}}
+
+// nhóm
+var groups={};items.forEach(function(it){(groups[it.p[2]]=groups[it.p[2]]||[]).push(it)});
+var gids=Object.keys(groups).map(Number).sort(function(a,b){return G[a].localeCompare(G[b],'vi')});
+var sel=$('grp');gids.forEach(function(g){var o=document.createElement('option');o.value=g;o.textContent=G[g]+' ('+groups[g].length+')';sel.appendChild(o)});
+
+function card(it){
+  var p=it.p,q=cart[p[0]]||0,img=p[9]!=null;
+  var st=p[8]==null?'<span class="st no">Tồn kho: hỏi lại</span>':(p[8]>0?'<span class="st">Còn '+vn(p[8])+' '+(p[3]==='PCS'?'cái':esc(p[3].toLowerCase()))+'</span>':'<span class="st no">Tạm hết hàng</span>');
+  var qc=[];if(p[3])qc.push('ĐVT: '+esc(p[3]));if(p[4])qc.push('QC bán: '+esc(p[4]));if(p[5])qc.push('Thùng: '+esc(p[5]));
+  return '<article class="p" data-i="'+it.i+'">'+
+    '<div class="pi">'+(img?'<img loading="lazy" src="img/'+p[9]+'.jpg" alt="'+esc(p[0])+'">':'<div class="no">Chưa có ảnh</div>')+
+      (p[7]?'<span class="bd">'+esc(kmBadge(p[7]))+'</span>':'')+'</div>'+
+    '<div class="pb"><div class="code">'+esc(p[0])+'</div><div class="nm">'+esc(p[1])+'</div>'+
+      '<div class="qc">'+qc.join(' · ')+'</div>'+
+      '<div class="pr"><small>Giá niêm yết</small>'+vn(p[6])+'đ</div>'+
+      (p[7]?'<div class="km">'+esc(kmText(p[7]))+'</div>':'')+st+
+      '<div class="add">'+(q?'<div class="qty"><button type="button" data-a="-">−</button><input inputmode="numeric" value="'+q+'" data-a="set"><button type="button" data-a="+">+</button></div>':'<button type="button" data-a="+">＋ Thêm vào đơn</button>')+'</div>'+
+    '</div></article>';
+}
+
+function render(){
+  var q=fold($('q').value.trim()),g=sel.value,fk=$('fkm').checked,fs=$('fst').checked,terms=q.split(/\s+/).filter(Boolean);
+  var html='',n=0;
+  gids.forEach(function(gid){
+    if(g!==''&&String(gid)!==g)return;
+    var list=groups[gid].filter(function(it){
+      if(fk&&!it.p[7])return false; if(fs&&!(it.p[8]>0))return false;
+      for(var k=0;k<terms.length;k++)if(it.key.indexOf(terms[k])<0)return false; return true});
+    if(!list.length)return; n+=list.length;
+    html+='<section><h2>'+esc(G[gid])+' <small>'+list.length+' mã</small></h2><div class="grid">'+list.map(card).join('')+'</div></section>';
+  });
+  $('list').innerHTML=html||'<p class="empty">Không tìm thấy sản phẩm phù hợp. Nhắn Nghĩa để được hỗ trợ.</p>';
+  $('cnt').textContent=n+' / '+SP.length+' sản phẩm';
+}
+
+function cartUI(){
+  var codes=Object.keys(cart),t=0;
+  codes.forEach(function(c){var it=byCode[c];if(it)t+=it.p[6]*cart[c]});
+  $('cart').hidden=!codes.length;$('cartN').textContent=codes.length;$('cartT').textContent=vn(t)+'đ';
+  return t;
+}
+var byCode={};items.forEach(function(it){byCode[it.p[0]]=it});
+Object.keys(cart).forEach(function(c){if(!byCode[c]||!(cart[c]>0))delete cart[c]});
+
+function setQty(i,v){
+  var p=items[i].p;v=Math.max(0,Math.round(v)||0);
+  if(v)cart[p[0]]=v;else delete cart[p[0]];save();
+  var el=document.querySelector('.p[data-i="'+i+'"]');if(el)el.outerHTML=card(items[i]);cartUI();
+}
+$('list').addEventListener('click',function(e){
+  var b=e.target.closest('button[data-a]'),art=e.target.closest('.p');if(!art)return;var i=+art.dataset.i,p=items[i].p;
+  if(b){var q=cart[p[0]]||0,s=step(p);setQty(i,b.dataset.a==='+'?q+s:q-s);return}
+  if(e.target.tagName==='IMG'&&e.target.closest('.pi')){var lb=$('lb');lb.querySelector('img').src=e.target.src;lb.querySelector('p').textContent=p[0]+' – '+p[1];lb.hidden=false}
+});
+$('list').addEventListener('change',function(e){if(e.target.dataset.a==='set'){var i=+e.target.closest('.p').dataset.i;setQty(i,parseInt(e.target.value,10))}});
+$('lb').addEventListener('click',function(){this.hidden=true});
+
+function sheet(){
+  var codes=Object.keys(cart),h='',t=0;
+  codes.forEach(function(c){var p=byCode[c].p,v=cart[c];t+=p[6]*v;
+    h+='<div class="ln"><div><b>'+esc(c)+'</b> × '+v+'<div class="s">'+esc(p[1])+(p[7]?' · '+esc(kmText(p[7])):'')+'</div></div><div class="r">'+vn(p[6]*v)+'đ<div class="s">'+vn(p[6])+'đ/'+(p[3]==='PCS'?'cái':esc(p[3]))+'</div></div></div>'});
+  $('sheetBody').innerHTML=(h||'<p class="empty">Chưa có sản phẩm.</p>')+'<div class="tot"><span>Tạm tính</span><span>'+vn(t)+'đ</span></div>';
+}
+$('cartOpen').onclick=function(){sheet();$('sheet').hidden=false};
+$('sheetX').onclick=function(){$('sheet').hidden=true};
+$('sheet').addEventListener('click',function(e){if(e.target===this)this.hidden=true});
+$('clear').onclick=function(){if(!Object.keys(cart).length)return;cart={};save();$('sheet').hidden=true;cartUI();render()};
+$('copy').onclick=function(){
+  var lines=['ĐƠN ĐẶT HÀNG VPP DELI'],t=0;
+  Object.keys(cart).forEach(function(c,k){var p=byCode[c].p,v=cart[c];t+=p[6]*v;lines.push((k+1)+'. '+c+' – '+p[1]+' | SL: '+v+' | '+vn(p[6])+'đ'+(p[7]?' | '+kmText(p[7]):''))});
+  lines.push('Tạm tính (giá niêm yết): '+vn(t)+'đ');
+  var s=lines.join('\n'),btn=this;
+  function done(){btn.textContent='Đã sao chép ✓';setTimeout(function(){btn.textContent='Sao chép đơn'},1800)}
+  if(navigator.clipboard)navigator.clipboard.writeText(s).then(done,function(){prompt('Sao chép nội dung đơn:',s)});else prompt('Sao chép nội dung đơn:',s);
+};
+
+var tm;$('q').addEventListener('input',function(){clearTimeout(tm);tm=setTimeout(render,150)});
+sel.onchange=render;$('fkm').onchange=render;$('fst').onchange=render;
+render();cartUI();
+})();

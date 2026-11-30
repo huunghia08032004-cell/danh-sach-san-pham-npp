@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Sản phẩm VPP Deli – Nhà phân phối</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Danh mục sản phẩm văn phòng phẩm Deli của nhà phân phối: giá niêm yết, khuyến mãi tháng 11/2026, tồn kho.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Sản phẩm VPP Deli – Nhà phân phối">
+<meta property="og:description" content="Giá niêm yết + khuyến mãi T11/2026 + tồn kho nhà phân phối. Tư vấn: Hữu Nghĩa">
+<meta name="theme-color" content="#d61e28">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<header class="hd">
+  <div class="wrap">
+    <h1>Sản phẩm văn phòng phẩm Deli</h1>
+    <p class="by">Danh mục nhà phân phối · Tư vấn: <b>Hữu Nghĩa</b></p>
+    <ul class="notes">
+      <li><b>Giá niêm yết</b> (đã gồm VAT), chưa trừ chiết khấu.</li>
+      <li>Khuyến mãi tháng 11/2026 của Deli (CTKM KD1126-02MN): áp dụng <b>03/11 – 30/11/2026</b>.</li>
+      <li>Tồn kho nhà phân phối cập nhật <b>28/11/2026</b>.</li>
+    </ul>
+  </div>
+</header>
+
+<div class="bar">
+  <div class="wrap">
+    <input id="q" type="search" placeholder="Tìm mã hoặc tên sản phẩm…" autocomplete="off" enterkeyhint="search">
+    <div class="row">
+      <select id="grp" aria-label="Nhóm sản phẩm"><option value="">Tất cả nhóm</option></select>
+      <label class="chk"><input type="checkbox" id="fkm"> Có KM</label>
+      <label class="chk"><input type="checkbox" id="fst"> Còn hàng</label>
+    </div>
+    <p id="cnt" class="cnt"></p>
+  </div>
+</div>
+
+<main class="wrap" id="list"></main>
+
+<footer class="ft wrap">
+  <p>KM hiển thị là chương trình tháng 11/2026 của Deli, áp dụng cho khách tỉnh miền Nam; không áp dụng nhà sách/siêu thị. Liên hệ Hữu Nghĩa để được báo giá chính xác.</p>
+</footer>
+
+<div id="cart" class="cart" hidden>
+  <div class="wrap cart-in">
+    <div><b id="cartN">0</b> mã · <span id="cartT">0đ</span> <small>(tạm tính theo giá niêm yết)</small></div>
+    <button id="cartOpen" type="button">Xem đơn</button>
+  </div>
+</div>
+
+<div id="sheet" class="sheet" hidden>
+  <div class="sheet-box">
+    <div class="sheet-hd"><b>Đơn đặt hàng</b><button type="button" id="sheetX" aria-label="Đóng">✕</button></div>
+    <div id="sheetBody"></div>
+    <p class="hint">Tạm tính theo giá niêm yết, chưa trừ chiết khấu và khuyến mãi. Bấm “Sao chép” rồi dán gửi Zalo cho Nghĩa.</p>
+    <div class="sheet-act">
+      <button type="button" id="clear" class="ghost">Xóa đơn</button>
+      <button type="button" id="copy">Sao chép đơn</button>
+    </div>
+  </div>
+</div>
+
+<div id="lb" class="lb" hidden><img alt=""><p></p></div>
+
+<script src="du-lieu.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
