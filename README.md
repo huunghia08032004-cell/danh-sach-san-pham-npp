@@ -4,6 +4,6 @@ Trang tĩnh (GitHub Pages): giá niêm yết + KM (cột CK trong file tồn NPP
 
 - `du-lieu.js` – dữ liệu sản phẩm (`SP`: mã, tên, nhóm, ĐVT, QC bán, đóng thùng, giá niêm yết, KM (CK NPP), tồn NPP, ảnh) và tên nhóm (`G`).
 - `img/t/` ảnh nhỏ cho lưới (420px), `img/h/` ảnh lớn khi phóng to (tới 1000px). 406 mã lấy ảnh nét cao từ catalogue Deli 2025/2026; còn lại cắt từ ảnh web kho.
-- Nguồn: file tồn NPP `TỒN KHO 28.11.2026.xlsx` (mã, tên, giá, tồn); KM = cột CK trong file tồn NPP (không dùng CTKM Deli).
+- Nguồn: file tồn NPP `TỒN KHO 30.11.2026.xlsx` (mã, tên, giá, tồn); KM = cột CK trong file tồn NPP (không dùng CTKM Deli).
 
 Cập nhật hằng tháng: thay `du-lieu.js` (giá, KM, tồn) và ngày trong `index.html`.
