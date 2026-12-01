@@ -78,3 +78,5 @@ h2 small{font-weight:500;color:var(--mut);font-size:13px}
 .lb-info .row2{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .lb-hint{text-align:center;font-size:12px;opacity:.5;margin:8px 0 0}
 [hidden]{display:none!important}
+
+.empty .clr{display:block;margin:12px auto 0;padding:10px 16px;border:0;border-radius:10px;background:#d6171f;color:#fff;font:inherit;font-weight:600}

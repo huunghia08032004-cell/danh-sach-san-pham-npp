@@ -47,7 +47,9 @@ function render(){
     if(!list.length)return; n+=list.length; list.forEach(function(it){visible.push(it.i)});
     html+='<section><h2>'+esc(G[gid])+' <small>'+list.length+' mã</small></h2><div class="grid">'+list.map(card).join('')+'</div></section>';
   });
-  $('list').innerHTML=html||'<p class="empty">Không tìm thấy sản phẩm phù hợp. Nhắn Nghĩa để được hỗ trợ.</p>';
+  var act=[];if(g!=='')act.push('nhóm “'+G[+g]+'”');if(fk)act.push('“Có KM”');if(fs)act.push('“Còn hàng”');
+  $('list').innerHTML=html||'<p class="empty">Không tìm thấy sản phẩm phù hợp'+(act.length?' (đang lọc '+act.join(', ')+')':'')+'. '+(act.length?'<button type="button" class="clr" id="clrF">Bỏ lọc, tìm trong tất cả</button>':'Nhắn Nghĩa để được hỗ trợ.')+'</p>';
+  var cb=$('clrF');if(cb)cb.onclick=function(){sel.value='';$('fkm').checked=false;$('fst').checked=false;render()};
   $('cnt').textContent=n+' / '+SP.length+' sản phẩm';
 }
 
@@ -124,6 +126,8 @@ $('copy').onclick=function(){
 };
 
 var tm;$('q').addEventListener('input',function(){clearTimeout(tm);tm=setTimeout(render,150)});
-sel.onchange=render;$('fkm').onchange=render;$('fst').onchange=render;
+sel.onchange=render;$('fkm').onchange=render;$('fst').onchange=render;$('q').addEventListener('search',render);
+function resetF(){sel.value='';$('fkm').checked=false;$('fst').checked=false}
+resetF();window.addEventListener('pageshow',function(e){if(e.persisted){resetF();render()}});
 render();cartUI();
 })();

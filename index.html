@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#d61e28">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <header class="hd">
@@ -30,9 +30,9 @@
   <div class="wrap">
     <input id="q" type="search" placeholder="Tìm mã hoặc tên sản phẩm…" autocomplete="off" enterkeyhint="search">
     <div class="row">
-      <select id="grp" aria-label="Nhóm sản phẩm"><option value="">Tất cả nhóm</option></select>
-      <label class="chk"><input type="checkbox" id="fkm"> Có KM</label>
-      <label class="chk"><input type="checkbox" id="fst"> Còn hàng</label>
+      <select id="grp" autocomplete="off" aria-label="Nhóm sản phẩm"><option value="">Tất cả nhóm</option></select>
+      <label class="chk"><input type="checkbox" id="fkm" autocomplete="off"> Có KM</label>
+      <label class="chk"><input type="checkbox" id="fst" autocomplete="off"> Còn hàng</label>
     </div>
     <p id="cnt" class="cnt"></p>
   </div>
@@ -75,6 +75,6 @@
 </div>
 
 <script src="du-lieu.js?v=22"></script>
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>
