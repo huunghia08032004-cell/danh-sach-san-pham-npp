@@ -15,7 +15,7 @@ function save(){try{localStorage.setItem('npp_cart',JSON.stringify(cart))}catch(
 // nhóm
 var groups={};items.forEach(function(it){(groups[it.p[2]]=groups[it.p[2]]||[]).push(it)});
 // Nhóm bút lên đầu (theo thứ tự này), các nhóm còn lại xếp A-Z
-var FIRST=['Bút bi','Bút Gel thường','Ruột bút / Mực','Bút highlight','Bút dạ dầu','Bút bảng','Bút chì','Bút chì kim / Ruột chì','Bút chì màu','Bút sáp màu','Bút máy','Bút xóa băng','Bút xóa nước','Màu marker'];
+var FIRST=['Bút bi','Bút Gel thường','Ruột bút / Mực','Bút highlight','Bút dạ dầu','Bút bảng','Bút chì','Bút chì kim / Ruột chì','Bút chì màu','Bút sáp màu','Bút máy','Bút xóa (băng / nước)','Màu marker'];
 function rank(g){var i=FIRST.indexOf(G[g]);return i<0?999:i}
 var gids=Object.keys(groups).map(Number).sort(function(a,b){return rank(a)-rank(b)||G[a].localeCompare(G[b],'vi')});
 var sel=$('grp');gids.forEach(function(g){var o=document.createElement('option');o.value=g;o.textContent=G[g]+' ('+groups[g].length+')';sel.appendChild(o)});
