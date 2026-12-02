@@ -1,6 +1,7 @@
 (function(){
 // SP: [mã, tên, nhóm, ĐVT, QC bán, đóng thùng, giá niêm yết, KM (CK theo file NPP), tồn NPP, ảnh]
 var SHOW_KM=false;try{SHOW_KM=localStorage.getItem('showKM')==='1'}catch(e){}
+if(window.KM_MODE==='off')SHOW_KM=false;
 window.SHOW_KM=SHOW_KM;window.KMS=SP.map(function(p){return p[7]});
 if(SHOW_KM)document.body.classList.remove('nokm');else SP.forEach(function(p){p[7]=''});
 var $=function(id){return document.getElementById(id)};

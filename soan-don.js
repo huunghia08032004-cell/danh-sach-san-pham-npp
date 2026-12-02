@@ -41,7 +41,7 @@ var btn=document.createElement('button');btn.type='button';btn.id='sdOpen';btn.c
 document.querySelector('.hd .wrap').appendChild(btn);
 var tg=document.createElement('button');tg.type='button';tg.className='sd-open sd-km';tg.textContent='Khuyến mãi: '+(SHOWKM?'BẬT':'TẮT');
 tg.onclick=function(){try{localStorage.setItem('showKM',SHOWKM?'0':'1')}catch(e){}location.reload()};
-document.querySelector('.hd .wrap').appendChild(tg);
+if(window.KM_MODE!=='off')document.querySelector('.hd .wrap').appendChild(tg);
 var ov=document.createElement('div');ov.id='sd';ov.className='sd';ov.hidden=true;
 ov.innerHTML='<div class="sd-box"><div class="sd-top"><b>Soạn đơn hàng</b><button type="button" id="sdX" aria-label="Đóng">✕</button></div>'+
 '<div class="sd-body"><label class="sd-f">Tên khách hàng<input id="sdTen" autocomplete="off" placeholder="Nhập tên khách hàng"></label>'+
