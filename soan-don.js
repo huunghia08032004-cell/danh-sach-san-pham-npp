@@ -93,7 +93,7 @@ function draw(){
   ctx.fillStyle='#d61e28';ctx.fillRect(0,0,W,120);
   ctx.fillStyle='#fff';ctx.textBaseline='middle';ctx.font='bold 48px '+F;ctx.textAlign='left';ctx.fillText('ĐƠN HÀNG',pad,50);
   var d=new Date(),ds=('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear();
-  ctx.font='26px '+F;ctx.fillText('Văn phòng phẩm Deli · Tư vấn: Hữu Nghĩa',pad,92);ctx.textAlign='right';ctx.fillText('Ngày '+ds,W-pad,50);
+  ctx.font='26px '+F;ctx.fillText('Văn phòng phẩm Deli',pad,92);ctx.textAlign='right';ctx.fillText('Ngày '+ds,W-pad,50);
   ctx.textAlign='left';ctx.fillStyle='#1d1d22';var y=170;
   ctx.font='bold 30px '+F;ctx.fillText('Khách hàng:',pad,y);ctx.font='30px '+F;ctx.fillText(fit(ctx,kh.ten||'………………',W-2*pad-190),pad+190,y);
   y+=48;ctx.font='bold 28px '+F;ctx.fillText('Địa chỉ:',pad,y);ctx.font='28px '+F;
