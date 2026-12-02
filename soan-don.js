@@ -25,7 +25,7 @@ function guessUnit(p){
   var d={'Tệp':'tệp','Set':'bộ','Hộp':'hộp','Vỉ':'vỉ'};return d[p[3]]||'cái';
 }
 function unitOf(r){return r.u!=null&&r.u!==''?r.u:(byCode[r.c]?guessUnit(byCode[r.c]):'')}
-var KEY='soan-don-v1',rows=[],kh={ten:'',dc:''};
+var KEY='soan-don-v1',rows=[],kh={ten:'',dc:'',gc:''};
 try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv){rows=sv.rows||[];kh=sv.kh||kh}}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify({rows:rows,kh:kh}))}catch(e){}}
 function newRow(){return{c:'',n:'',sl:1,km:'',g:0,u:''}}
@@ -48,7 +48,8 @@ ov.innerHTML='<div class="sd-box"><div class="sd-top"><b>Soạn đơn hàng</b><
 '<label class="sd-f">Địa chỉ<input id="sdDc" autocomplete="off" placeholder="Nhập địa chỉ"></label>'+
 '<div class="sd-tw"><table class="sd-t"><thead><tr><th>STT</th><th>Mã hàng</th><th>SL</th><th>KM %</th><th>Giá</th><th>Thành tiền</th><th></th></tr></thead><tbody id="sdRows"></tbody></table></div>'+
 '<button type="button" id="sdAdd" class="sd-add">＋ Thêm dòng</button>'+
-'<div class="sd-tot">Tổng cộng: <b id="sdTot">0đ</b></div></div>'+
+'<div class="sd-tot">Tổng cộng: <b id="sdTot">0đ</b></div>'+
+'<label class="sd-f">Ghi chú (nếu có)<textarea id="sdGc" rows="3" placeholder="Ví dụ: giao trước 10h, xuất hóa đơn…"></textarea></label></div>'+
 '<div class="sd-act"><button type="button" id="sdClr" class="ghost">Xóa hết</button><button type="button" id="sdDl">⬇ Tải ảnh đơn</button></div></div>'+
 '<div id="sdDd" class="sd-dd" hidden></div>';
 document.body.appendChild(ov);
@@ -102,9 +103,9 @@ dd.addEventListener('click',function(e){var it=e.target.closest('.it');if(it)pic
 document.addEventListener('mousedown',function(e){if(!dd.hidden&&!dd.contains(e.target)&&!(e.target.classList&&e.target.classList.contains('c')))closeDd()});
 ov.querySelector('.sd-tw').addEventListener('scroll',closeDd);ov.querySelector('.sd-body').addEventListener('scroll',closeDd);
 $('sdAdd').onclick=function(){rows.push(newRow());build();save();var c=tb.lastChild.querySelector('.c');c.focus()};
-$('sdTen').oninput=function(){kh.ten=this.value;save()};$('sdDc').oninput=function(){kh.dc=this.value;save()};
-$('sdClr').onclick=function(){if(!confirm('Xóa toàn bộ đơn đang soạn?'))return;rows=[newRow()];kh={ten:'',dc:''};$('sdTen').value='';$('sdDc').value='';build();save()};
-btn.onclick=function(){$('sdTen').value=kh.ten;$('sdDc').value=kh.dc;build();ov.hidden=false;document.body.style.overflow='hidden'};
+$('sdTen').oninput=function(){kh.ten=this.value;save()};$('sdDc').oninput=function(){kh.dc=this.value;save()};$('sdGc').oninput=function(){kh.gc=this.value;save()};
+$('sdClr').onclick=function(){if(!confirm('Xóa toàn bộ đơn đang soạn?'))return;rows=[newRow()];kh={ten:'',dc:'',gc:''};$('sdTen').value='';$('sdDc').value='';$('sdGc').value='';build();save()};
+btn.onclick=function(){$('sdTen').value=kh.ten;$('sdDc').value=kh.dc;$('sdGc').value=kh.gc||'';build();ov.hidden=false;document.body.style.overflow='hidden'};
 $('sdX').onclick=function(){closeDd();ov.hidden=true;document.body.style.overflow=''};
 
 // ---- vẽ ảnh đơn
@@ -117,7 +118,8 @@ function draw(){
   var K=2,Q=cols.length-1;
   var addrLines,cv=document.createElement('canvas'),ctx=cv.getContext('2d');
   ctx.font='28px '+F;addrLines=kh.dc?wrap(ctx,kh.dc,W-2*pad-150,3):[];
-  var top=150+90+addrLines.length*36+30,H=top+56+data.length*RH+70;
+  ctx.font='26px '+F;var noteLines=[];String(kh.gc||'').split(/\n/).forEach(function(l){if(l.trim())noteLines=noteLines.concat(wrap(ctx,l.trim(),W-2*pad-20,4))});noteLines=noteLines.slice(0,12);
+  var top=150+90+addrLines.length*36+30,H=top+56+data.length*RH+70+(noteLines.length?60+noteLines.length*36:0);
   cv.width=W;cv.height=H;ctx=cv.getContext('2d');
   ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
   ctx.fillStyle='#d61e28';ctx.fillRect(0,0,W,120);
@@ -147,6 +149,7 @@ function draw(){
     else cell(Q,(r.sl||0)+' '+unitOf(r),y+RH/2);
     ctx.fillStyle='#e6e7ec';ctx.fillRect(x0,y+RH-1,tw,1);y+=RH;
   });
+  if(noteLines.length){y+=30;ctx.textAlign='left';ctx.fillStyle='#1d1d22';ctx.font='bold 28px '+F;ctx.fillText('Ghi chú:',x0,y+14);ctx.font='26px '+F;noteLines.forEach(function(l,q){ctx.fillText(l,x0+10,y+54+q*36)});y+=30+noteLines.length*36}
   y+=34;ctx.fillStyle='#6b6b76';ctx.font='22px '+F;ctx.textAlign='center';ctx.fillText('Cảm ơn quý khách',W/2,y);
   return cv;
 }

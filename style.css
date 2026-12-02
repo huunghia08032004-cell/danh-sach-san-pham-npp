@@ -133,3 +133,4 @@ h2 small{font-weight:500;color:var(--mut);font-size:13px}
 .sd-t input.u{width:58px;margin-top:3px;font-size:13px;padding:4px 6px;color:var(--mut)}
 @media(max-width:620px){.sd-t input.u{width:100%}}
 .sd-t input.km{width:120px}@media(max-width:620px){.sd-t input.km{width:100%}.sd-t input.km::placeholder{font-size:11px}}
+.sd-f textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;font:inherit;font-weight:400;font-size:16px;padding:9px 10px;border:1px solid #d5d6dd;border-radius:10px;resize:vertical}
