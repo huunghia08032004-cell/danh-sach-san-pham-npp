@@ -41,7 +41,7 @@ var ov=document.createElement('div');ov.id='sd';ov.className='sd';ov.hidden=true
 ov.innerHTML='<div class="sd-box"><div class="sd-top"><b>Soạn đơn hàng</b><button type="button" id="sdX" aria-label="Đóng">✕</button></div>'+
 '<div class="sd-body"><label class="sd-f">Tên khách hàng<input id="sdTen" autocomplete="off" placeholder="Nhập tên khách hàng"></label>'+
 '<label class="sd-f">Địa chỉ<input id="sdDc" autocomplete="off" placeholder="Nhập địa chỉ"></label>'+
-'<div class="sd-tw"><table class="sd-t"><thead><tr><th>STT</th><th>Mã hàng</th><th>SL</th><th class="kmonly">KM %</th><th>Giá</th><th>Thành tiền</th><th></th></tr></thead><tbody id="sdRows"></tbody></table></div>'+
+'<div class="sd-tw"><table class="sd-t"><thead><tr><th>STT</th><th>Mã hàng</th><th>SL</th><th>KM %</th><th>Giá</th><th>Thành tiền</th><th></th></tr></thead><tbody id="sdRows"></tbody></table></div>'+
 '<button type="button" id="sdAdd" class="sd-add">＋ Thêm dòng</button>'+
 '<div class="sd-tot">Tổng cộng: <b id="sdTot">0đ</b></div></div>'+
 '<div class="sd-act"><button type="button" id="sdClr" class="ghost">Xóa hết</button><button type="button" id="sdDl">⬇ Tải ảnh đơn</button></div></div>'+
@@ -49,14 +49,14 @@ ov.innerHTML='<div class="sd-box"><div class="sd-top"><b>Soạn đơn hàng</b><
 document.body.appendChild(ov);
 var tb=$('sdRows'),dd=$('sdDd'),ddRow=-1;
 
-function thanh(r){return Math.round((+r.sl||0)*(+r.g||0)*(1-(SHOWKM?Math.min(Math.max(+r.km||0,0),100):0)/100))}
+function thanh(r){return Math.round((+r.sl||0)*(+r.g||0)*(1-Math.min(Math.max(+r.km||0,0),100)/100))}
 function total(){var t=0;rows.forEach(function(r){t+=thanh(r)});return t}
 function upd(i){var r=rows[i],tr=tb.children[i];if(tr)tr.querySelector('.tt').textContent=r.c||r.g?vn(thanh(r)):'';$('sdTot').textContent=vn(total())+'đ';save()}
 function build(){
   tb.innerHTML=rows.map(function(r,i){return '<tr data-i="'+i+'"><td class="stt">'+(i+1)+'</td>'+
   '<td class="cd"><input class="c" value="'+esc(r.c)+'" placeholder="Mã…" autocomplete="off" autocapitalize="characters"><div class="nm">'+esc(r.n)+'</div></td>'+
   '<td data-l="SL"><input class="sl" type="number" inputmode="numeric" min="0" value="'+esc(r.sl)+'"><input class="u" value="'+esc(unitOf(r))+'" placeholder="cái" autocomplete="off" aria-label="Đơn vị"></td>'+
-  '<td class="kmonly" data-l="KM %"><input class="km" type="number" inputmode="decimal" min="0" max="100" value="'+(r.km||'')+'" placeholder="0"></td>'+
+  '<td data-l="KM %"><input class="km" type="number" inputmode="decimal" min="0" max="100" value="'+(r.km||'')+'" placeholder="0"></td>'+
   '<td data-l="Giá"><input class="g" type="number" inputmode="numeric" min="0" value="'+(r.g||'')+'"></td>'+
   '<td class="tt r" data-l="Thành tiền">'+(r.c||r.g?vn(thanh(r)):'')+'</td>'+
   '<td class="rmc"><button type="button" class="rm" aria-label="Xóa dòng">✕</button></td></tr>'}).join('');
@@ -108,8 +108,8 @@ function wrap(ctx,s,w,max){var ws=String(s).split(/\s+/),ls=[],cur='';ws.forEach
 function draw(){
   var data=rows.filter(function(r){return r.c||r.g||r.n});
   var W=1080,F='"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif',pad=36,RH=84;
-  var cols=SHOWKM?[{h:'STT',w:90,a:'c'},{h:'Mã hàng',w:560,a:'l'},{h:'Khuyến mãi',w:170,a:'c'},{h:'Số lượng',w:224,a:'c'}]:[{h:'STT',w:90,a:'c'},{h:'Mã hàng',w:730,a:'l'},{h:'Số lượng',w:224,a:'c'}];
-  var K=SHOWKM?2:-1,Q=cols.length-1;
+  var cols=true?[{h:'STT',w:90,a:'c'},{h:'Mã hàng',w:560,a:'l'},{h:'Khuyến mãi',w:170,a:'c'},{h:'Số lượng',w:224,a:'c'}]:[{h:'STT',w:90,a:'c'},{h:'Mã hàng',w:730,a:'l'},{h:'Số lượng',w:224,a:'c'}];
+  var K=2,Q=cols.length-1;
   var addrLines,cv=document.createElement('canvas'),ctx=cv.getContext('2d');
   ctx.font='28px '+F;addrLines=kh.dc?wrap(ctx,kh.dc,W-2*pad-150,3):[];
   var top=150+90+addrLines.length*36+30,H=top+56+data.length*RH+70;
