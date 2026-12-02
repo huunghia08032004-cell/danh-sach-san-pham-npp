@@ -82,6 +82,7 @@ $('list').addEventListener('change',function(e){if(e.target.dataset.a==='set'){v
 var lbPos=0,lb=$('lb'),box=$('lbImg');
 function stockTxt(p){return p[8]==null?'<span class="st no">Tồn kho: hỏi lại</span>':(p[8]>0?'<span class="st">Còn '+vn(p[8])+' '+(p[3]==='PCS'?'cái':esc(p[3].toLowerCase()))+'</span>':'<span class="st no">Tạm hết hàng</span>')}
 function showLb(){
+  Z.s=1;Z.x=0;Z.y=0;mode='';
   var it=items[visible[lbPos]],p=it.p;
   box.innerHTML=(p[9]!=null?'<img src="img/h/'+p[9]+'.jpg" alt="'+esc(p[0])+'">':'<div class="no">Chưa có ảnh</div>')+(p[7]?'<span class="bd">'+esc(kmBadge(p[7]))+'</span>':'');
   var qc=[];if(p[3])qc.push('ĐVT: '+esc(p[3]));if(p[4])qc.push('QC bán: '+esc(p[4]));if(p[5])qc.push('Thùng: '+esc(p[5]));
@@ -92,7 +93,7 @@ function showLb(){
   [visible[lbPos-1],visible[lbPos+1]].forEach(function(j){if(j!=null&&items[j].p[9]!=null)(new Image()).src='img/h/'+items[j].p[9]+'.jpg'});
 }
 function openLb(i){lbPos=Math.max(0,visible.indexOf(i));showLb();lb.hidden=false;document.body.style.overflow='hidden';try{history.pushState({lb:1},'')}catch(e){}}
-function closeLb(fromPop){if(lb.hidden)return;lb.hidden=true;document.body.style.overflow='';
+function closeLb(fromPop){if(lb.hidden)return;zReset();lb.hidden=true;document.body.style.overflow='';
   var el=document.querySelector('.p[data-i="'+visible[lbPos]+'"]');if(el)el.scrollIntoView({block:'center'});
   if(!fromPop){try{if(history.state&&history.state.lb)history.back()}catch(e){}}}
 function go(d){var n=lbPos+d;if(n<0||n>=visible.length){box.style.transform='';return}
@@ -104,11 +105,46 @@ $('lbNext').onclick=function(e){e.stopPropagation();go(1)};
 $('lbX').onclick=function(){closeLb()};
 window.addEventListener('popstate',function(){closeLb(true)});
 document.addEventListener('keydown',function(e){if(lb.hidden)return;if(e.key==='ArrowRight')go(1);else if(e.key==='ArrowLeft')go(-1);else if(e.key==='Escape')closeLb()});
-var sx=0,sy=0,dx=0,drag=false;
-lb.addEventListener('touchstart',function(e){var t=e.touches[0];sx=t.clientX;sy=t.clientY;dx=0;drag=true;box.classList.add('drag')},{passive:true});
-lb.addEventListener('touchmove',function(e){if(!drag)return;var t=e.touches[0];dx=t.clientX-sx;if(Math.abs(dx)>Math.abs(t.clientY-sy))box.style.transform='translateX('+dx+'px)'},{passive:true});
-lb.addEventListener('touchend',function(){if(!drag)return;drag=false;box.classList.remove('drag');
-  if(dx<-50)go(1);else if(dx>50)go(-1);else box.style.transform=''});
+/* Zoom ảnh bằng 2 ngón (pinch), kéo để di chuyển khi đã phóng, chạm đúp để phóng/thu */
+var Z={s:1,x:0,y:0},sx=0,sy=0,dx=0,drag=false,mode='',p0=null,last=0,lastX=0,lastY=0;
+function zImg(){return box.querySelector('img')}
+function zApply(anim){var im=zImg();if(!im)return;im.style.transition=anim?'transform .2s ease':'none';im.style.transformOrigin='50% 50%';im.style.transform=Z.s===1&&!Z.x&&!Z.y?'':'translate('+Z.x+'px,'+Z.y+'px) scale('+Z.s+')'}
+function zClamp(){var w=box.clientWidth,h=box.clientHeight,mx=w*(Z.s-1)/2,my=h*(Z.s-1)/2;Z.x=Math.max(-mx,Math.min(mx,Z.x));Z.y=Math.max(-my,Math.min(my,Z.y));if(Z.s<=1){Z.x=0;Z.y=0}}
+function zReset(){Z.s=1;Z.x=0;Z.y=0;zApply(false)}
+function zSet(s,cx,cy,anim){ /* phóng quanh điểm (cx,cy) tính theo tâm khung ảnh */
+  s=Math.max(1,Math.min(5,s));var k=s/Z.s;Z.x=cx-(cx-Z.x)*k;Z.y=cy-(cy-Z.y)*k;Z.s=s;zClamp();zApply(anim)}
+function dist2(t){return Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY)}
+function ctr(t){var r=box.getBoundingClientRect();return{x:(t[0].clientX+t[1].clientX)/2-r.left-r.width/2,y:(t[0].clientY+t[1].clientY)/2-r.top-r.height/2}}
+lb.addEventListener('touchstart',function(e){
+  var t=e.touches;
+  if(t.length===2){mode='pinch';drag=false;box.classList.remove('drag');var c=ctr(t);p0={d:dist2(t),s:Z.s,cx:c.x,cy:c.y,x:Z.x,y:Z.y};return}
+  if(t.length===1){var q=t[0];sx=lastX=q.clientX;sy=lastY=q.clientY;dx=0;
+    if(Z.s>1&&e.target.closest('#lbImg')){mode='pan';zImg()&&(zImg().style.transition='none')}
+    else{mode='swipe';drag=true;box.classList.add('drag')}}
+},{passive:true});
+lb.addEventListener('touchmove',function(e){
+  var t=e.touches;
+  if(mode==='pinch'&&t.length===2&&p0){var c=ctr(t),s=Math.max(1,Math.min(5,p0.s*dist2(t)/p0.d)),k=s/p0.s;
+    Z.s=s;Z.x=p0.cx-(p0.cx-p0.x)*k+(c.x-p0.cx);Z.y=p0.cy-(p0.cy-p0.y)*k+(c.y-p0.cy);zClamp();zApply(false);e.preventDefault();return}
+  if(t.length!==1)return;var q=t[0];
+  if(mode==='pan'){Z.x+=q.clientX-lastX;Z.y+=q.clientY-lastY;lastX=q.clientX;lastY=q.clientY;zClamp();zApply(false);e.preventDefault();return}
+  if(mode==='swipe'&&drag){dx=q.clientX-sx;if(Math.abs(dx)>Math.abs(q.clientY-sy))box.style.transform='translateX('+dx+'px)'}
+},{passive:false});
+lb.addEventListener('touchend',function(e){
+  if(mode==='pinch'){if(e.touches.length<2){mode=e.touches.length===1&&Z.s>1?'pan':'';if(mode==='pan'){lastX=e.touches[0].clientX;lastY=e.touches[0].clientY}if(Z.s<1.05)zReset();else zApply(false)}return}
+  if(mode==='pan'){mode='';return}
+  if(mode==='swipe'&&drag){drag=false;box.classList.remove('drag');
+    if(Math.abs(dx)<8){ /* chạm */
+      var now=Date.now();if(now-last<320&&e.target.closest&&e.target.closest('#lbImg')){var r=box.getBoundingClientRect();
+        if(Z.s>1)zSet(1,0,0,true);else zSet(2.5,sx-r.left-r.width/2,sy-r.top-r.height/2,true);last=0;box.style.transform='';mode='';return}
+      last=now;box.style.transform=''}
+    else if(dx<-50)go(1);else if(dx>50)go(-1);else box.style.transform='';
+    mode=''}
+});
+lb.addEventListener('touchcancel',function(){drag=false;mode='';box.classList.remove('drag');box.style.transform=''});
+/* máy tính: Ctrl+lăn chuột hoặc lăn chuột trên ảnh để phóng, nhấp đúp để phóng/thu */
+box.addEventListener('wheel',function(e){e.preventDefault();var r=box.getBoundingClientRect();zSet(Z.s*(e.deltaY<0?1.2:1/1.2),e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2,false)},{passive:false});
+box.addEventListener('dblclick',function(e){var r=box.getBoundingClientRect();if(Z.s>1)zSet(1,0,0,true);else zSet(2.5,e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2,true)});
 
 function sheet(){
   var codes=Object.keys(cart),h='',t=0;
