@@ -80,3 +80,5 @@ h2 small{font-weight:500;color:var(--mut);font-size:13px}
 [hidden]{display:none!important}
 
 .empty .clr{display:block;margin:12px auto 0;padding:10px 16px;border:0;border-radius:10px;background:#d6171f;color:#fff;font:inherit;font-weight:600}
+
+.nokm .kmonly{display:none!important}

@@ -1,5 +1,7 @@
 (function(){
 // SP: [mã, tên, nhóm, ĐVT, QC bán, đóng thùng, giá niêm yết, KM (CK theo file NPP), tồn NPP, ảnh]
+var SHOW_KM=false; // đặt true để bật lại thông tin khuyến mãi
+if(!SHOW_KM){SP.forEach(function(p){p[7]=''})}
 var $=function(id){return document.getElementById(id)};
 function vn(n){return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.')}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
