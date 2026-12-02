@@ -8,7 +8,7 @@ var $=function(id){return document.getElementById(id)};
 function vn(n){return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.')}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function fold(s){return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d')}
-function kmBadge(k){return !k?'':(/%$/.test(k)?'−'+k:k)}
+function kmBadge(k){return !k?'':(/%$/.test(k)?'−'+k:k.charAt(0).toUpperCase()+k.slice(1))}
 function kmText(k){return !k?'':(/%$/.test(k)?'KM: giảm '+k:'KM: '+k)}
 function step(p){return typeof p[4]==='number'&&p[4]>0?p[4]:1}
 
