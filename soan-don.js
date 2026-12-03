@@ -55,12 +55,16 @@ ov.innerHTML='<div class="sd-box"><div class="sd-top"><b>Soạn đơn hàng</b><
 document.body.appendChild(ov);
 var tb=$('sdRows'),dd=$('sdDd'),ddRow=-1;
 
+function skHtml(r){var p=byCode[r.c];if(!p)return '';var t=+p[8]||0,sl=+r.sl||0;
+  if(t<=0)return '<span class="sk0">Tồn kho: 0 (hết hàng)</span>';
+  return '<span class="'+(sl>t?'skw':'sk1')+'">Tồn kho: '+vn(t)+(sl>t?' · đặt vượt tồn':'')+'</span>'}
+function setSk(i){var e=tb.children[i]&&tb.children[i].querySelector('.sk');if(e)e.innerHTML=skHtml(rows[i])}
 function thanh(r){return Math.round((+r.sl||0)*(+r.g||0)*(1-kmInfo(r).pct/100))}
 function total(){var t=0;rows.forEach(function(r){t+=thanh(r)});return t}
 function upd(i){var r=rows[i],tr=tb.children[i];if(tr)tr.querySelector('.tt').textContent=r.c||r.g?vn(thanh(r)):'';$('sdTot').textContent=vn(total())+'đ';save()}
 function build(){
   tb.innerHTML=rows.map(function(r,i){return '<tr data-i="'+i+'"><td class="stt">'+(i+1)+'</td>'+
-  '<td class="cd"><input class="c" value="'+esc(r.c)+'" placeholder="Mã…" autocomplete="off" autocapitalize="characters"><div class="nm">'+esc(r.n)+'</div></td>'+
+  '<td class="cd"><input class="c" value="'+esc(r.c)+'" placeholder="Mã…" autocomplete="off" autocapitalize="characters"><div class="nm">'+esc(r.n)+'</div><div class="sk">'+skHtml(r)+'</div></td>'+
   '<td data-l="SL"><input class="sl" type="number" inputmode="numeric" min="0" value="'+esc(r.sl)+'"><input class="u" value="'+esc(unitOf(r))+'" placeholder="cái" autocomplete="off" aria-label="Đơn vị"></td>'+
   '<td data-l="KM %"><input class="km" type="text" value="'+esc(r.km||'')+'" placeholder="% hoặc mua 4 tặng 1" autocomplete="off"></td>'+
   '<td data-l="Giá"><input class="g" type="number" inputmode="numeric" min="0" value="'+(r.g||'')+'"></td>'+
@@ -72,7 +76,7 @@ function openDd(i,inp){
   ddRow=i;var q=fold(inp.value.trim()),ts=q.split(/\s+/).filter(Boolean),out=[];
   for(var k=0;k<IDX.length&&out.length<40;k++){var ok=true;for(var t=0;t<ts.length;t++)if(IDX[k].k.indexOf(ts[t])<0){ok=false;break}if(ok)out.push(IDX[k].p)}
   if(!out.length){dd.innerHTML='<div class="none">Không thấy mã phù hợp</div>'}
-  else dd.innerHTML=out.map(function(p){return '<div class="it" data-c="'+esc(p[0])+'"><b>'+esc(p[0])+'</b> <span>'+esc(p[1])+'</span><i>'+vn(p[6])+'đ</i></div>'}).join('');
+  else dd.innerHTML=out.map(function(p){return '<div class="it" data-c="'+esc(p[0])+'"><b>'+esc(p[0])+'</b> <span>'+esc(p[1])+'</span><i>'+vn(p[6])+'đ<br><em class="'+((+p[8]||0)>0?'t1':'t0')+'">'+((+p[8]||0)>0?'Tồn '+vn(p[8]):'Hết hàng')+'</em></i></div>'}).join('');
   var b=inp.getBoundingClientRect(),W=window.innerWidth,w=Math.min(Math.max(b.width,300),W-16),l=Math.min(Math.max(8,b.left),W-w-8);
   var below=window.innerHeight-b.bottom,h=Math.min(280,Math.max(below,b.top)-10);
   dd.style.left=l+'px';dd.style.width=w+'px';dd.style.maxHeight=h+'px';
@@ -89,8 +93,8 @@ function pick(c){
 tb.addEventListener('focusin',function(e){if(e.target.classList.contains('c')){e.target.select();openDd(+e.target.closest('tr').dataset.i,e.target)}else closeDd()});
 tb.addEventListener('input',function(e){
   var t=e.target,i=+t.closest('tr').dataset.i,r=rows[i];
-  if(t.classList.contains('c')){r.c=t.value.trim().toUpperCase();var p=byCode[r.c];if(p){r.n=p[1];r.g=p[6];r.u=guessUnit(p);r.km=SHOWKM?kmOf[p[0]]||'':'';tb.children[i].querySelector('.g').value=r.g;tb.children[i].querySelector('.u').value=r.u;tb.children[i].querySelector('.km').value=r.km||'';tb.children[i].querySelector('.nm').textContent=r.n}else{r.n='';tb.children[i].querySelector('.nm').textContent=''}openDd(i,t)}
-  else if(t.classList.contains('sl'))r.sl=t.value===''?0:+t.value;
+  if(t.classList.contains('c')){r.c=t.value.trim().toUpperCase();var p=byCode[r.c];if(p){r.n=p[1];r.g=p[6];r.u=guessUnit(p);r.km=SHOWKM?kmOf[p[0]]||'':'';tb.children[i].querySelector('.g').value=r.g;tb.children[i].querySelector('.u').value=r.u;tb.children[i].querySelector('.km').value=r.km||'';tb.children[i].querySelector('.nm').textContent=r.n}else{r.n='';tb.children[i].querySelector('.nm').textContent=''}setSk(i);openDd(i,t)}
+  else if(t.classList.contains('sl')){r.sl=t.value===''?0:+t.value;setSk(i)}
   else if(t.classList.contains('u'))r.u=t.value.trim();
   else if(t.classList.contains('km'))r.km=t.value;
   else if(t.classList.contains('g'))r.g=t.value===''?0:+t.value;
