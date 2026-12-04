@@ -5,7 +5,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
 function fold(s){return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d')}
 var byCode={};SP.forEach(function(p){if(!byCode[p[0]])byCode[p[0]]=p});
 var IDX=SP.map(function(p){return{p:p,k:fold(p[0]+' '+p[1])}});
-var SHOWKM=!!window.SHOW_KM,KMS=window.KMS||[],kmOf={};
+var NOKM=window.KM_MODE==='off',SHOWKM=!!window.SHOW_KM&&!NOKM,KMS=window.KMS||[],kmOf={};
 SP.forEach(function(p,i){if(!(p[0] in kmOf))kmOf[p[0]]=String(KMS[i]||'').replace('%','').trim()});
 function guessUnit(p){
   var n=fold(p[1]),g=fold(G[p[2]]),m;
@@ -29,7 +29,7 @@ var KEY='soan-don-v1',rows=[],kh={ten:'',dc:'',gc:''};
 try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv){rows=sv.rows||[];kh=sv.kh||kh}}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify({rows:rows,kh:kh}))}catch(e){}}
 function newRow(){return{c:'',n:'',sl:1,km:'',g:0,u:''}}
-function kmInfo(r){var s=String(r.km==null?'':r.km).trim(),m;
+function kmInfo(r){if(NOKM)return{pct:0,txt:'',gift:0};var s=String(r.km==null?'':r.km).trim(),m;
   if(!s||s==='0')return{pct:0,txt:'',gift:0};
   if(m=/^(\d+(?:[.,]\d+)?)\s*%?$/.exec(s))return{pct:Math.min(parseFloat(m[1].replace(',','.')),100),txt:'-'+m[1]+'%',gift:0};
   var g=0;if(m=/mua\s*(\d+)\s*t[aặ]ng\s*(\d+)/i.exec(s)){var a=+m[1],b=+m[2];if(a>0)g=Math.floor((+r.sl||0)/a)*b}
@@ -52,6 +52,7 @@ ov.innerHTML='<div class="sd-box"><div class="sd-top"><b>Soạn đơn hàng</b><
 '<label class="sd-f">Ghi chú (nếu có)<textarea id="sdGc" rows="3" placeholder="Ví dụ: giao trước 10h, xuất hóa đơn…"></textarea></label></div>'+
 '<div class="sd-act"><button type="button" id="sdClr" class="ghost">Xóa hết</button><button type="button" id="sdDl">⬇ Tải ảnh đơn</button></div></div>'+
 '<div id="sdDd" class="sd-dd" hidden></div>';
+if(NOKM)ov.className+=' sd-nk';
 document.body.appendChild(ov);
 var tb=$('sdRows'),dd=$('sdDd'),ddRow=-1;
 
@@ -130,8 +131,8 @@ function wrap(ctx,s,w,max){var ws=String(s).split(/\s+/),ls=[],cur='';ws.forEach
 function draw(){
   var data=rows.filter(function(r){return r.c||r.g||r.n});
   var W=1080,F='"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif',pad=36,RH=84;
-  var cols=true?[{h:'STT',w:90,a:'c'},{h:'Mã hàng',w:470,a:'l'},{h:'Khuyến mãi',w:270,a:'c'},{h:'Số lượng',w:224,a:'c'}]:[{h:'STT',w:90,a:'c'},{h:'Mã hàng',w:730,a:'l'},{h:'Số lượng',w:224,a:'c'}];
-  var K=2,Q=cols.length-1;
+  var cols=!NOKM?[{h:'STT',w:90,a:'c'},{h:'Mã hàng',w:470,a:'l'},{h:'Khuyến mãi',w:270,a:'c'},{h:'Số lượng',w:224,a:'c'}]:[{h:'STT',w:90,a:'c'},{h:'Mã hàng',w:730,a:'l'},{h:'Số lượng',w:224,a:'c'}];
+  var K=NOKM?-1:2,Q=cols.length-1;
   var addrLines,cv=document.createElement('canvas'),ctx=cv.getContext('2d');
   ctx.font='28px '+F;addrLines=kh.dc?wrap(ctx,kh.dc,W-2*pad-150,3):[];
   ctx.font='26px '+F;var noteLines=[];String(kh.gc||'').split(/\n/).forEach(function(l){if(l.trim())noteLines=noteLines.concat(wrap(ctx,l.trim(),W-2*pad-20,4))});noteLines=noteLines.slice(0,12);
@@ -158,8 +159,8 @@ function draw(){
     ctx.font='21px '+F;ctx.fillStyle='#6b6b76';var nl=wrap(ctx,r.n||'',cols[1].W-20,1);ctx.fillText(nl[0]||'',xs[1]+12,y+60);
     ctx.fillStyle='#1d1d22';
     var ki=kmInfo(r);
-    ctx.font='bold 26px '+F;ctx.fillStyle='#d61e28';var kl=wrap(ctx,ki.txt,cols[K].W-16,2);
-    kl.forEach(function(l,q){cell(K,l,y+RH/2+(q-(kl.length-1)/2)*30)});
+    if(!NOKM){ctx.font='bold 26px '+F;ctx.fillStyle='#d61e28';var kl=wrap(ctx,ki.txt,cols[K].W-16,2);
+    kl.forEach(function(l,q){cell(K,l,y+RH/2+(q-(kl.length-1)/2)*30)})}
     ctx.fillStyle='#1d1d22';ctx.font='bold 30px '+F;
     if(ki.gift){cell(Q,(r.sl||0)+' '+unitOf(r),y+RH/2-16);ctx.font='bold 24px '+F;ctx.fillStyle='#d61e28';cell(Q,'+ tặng '+ki.gift+' '+unitOf(r),y+RH/2+18)}
     else cell(Q,(r.sl||0)+' '+unitOf(r),y+RH/2);

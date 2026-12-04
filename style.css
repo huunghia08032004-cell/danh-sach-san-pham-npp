@@ -138,3 +138,6 @@ h2 small{font-weight:500;color:var(--mut);font-size:13px}
 .sd-t .sk{font-size:12px;margin-top:2px;font-weight:600}
 .sd-t .sk1{color:#0f7a3d}.sd-t .skw{color:#c25a00}.sd-t .sk0{color:#c0262d}
 .sd-dd .it i{text-align:right}.sd-dd .it em{font-style:normal;font-weight:600}.sd-dd .it em.t1{color:#0f7a3d}.sd-dd .it em.t0{color:#c0262d}
+
+.sd-nk .sd-t td[data-l="KM %"],.sd-nk .sd-t th:nth-child(4){display:none}
+.sd-nk .sd-t td[data-l="Giá"]{grid-column:3}.sd-nk .sd-t td[data-l="Thành tiền"]{grid-column:4/6}
