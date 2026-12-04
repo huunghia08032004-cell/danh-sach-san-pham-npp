@@ -84,6 +84,18 @@ function openDd(i,inp){
   dd.hidden=false;
 }
 function closeDd(){dd.hidden=true;ddRow=-1}
+function fillRow(r,p){r.c=p[0];r.n=p[1];r.g=p[6];r.u=guessUnit(p);r.km=SHOWKM?kmOf[p[0]]||'':''}
+window.SD={
+  qty:function(c){var t=0;rows.forEach(function(r){if(r.c===c)t+=(+r.sl||0)});return t},
+  set:function(c,v){var p=byCode[c];if(!p)return;var r=null,k;
+    for(k=0;k<rows.length;k++)if(rows[k].c===c){r=rows[k];break}
+    if(v>0){
+      if(!r){var last=rows[rows.length-1];if(last&&!last.c&&!last.g&&!last.n)r=last;else{r=newRow();rows.push(r)}fillRow(r,p)}
+      r.sl=v;
+    }else{rows=rows.filter(function(x){return x.c!==c});if(!rows.length)rows=[newRow()]}
+    save();if(!ov.hidden)build();
+    if(window.SDrefresh)window.SDrefresh()}
+};
 function pick(c){
   var p=byCode[c];if(!p||ddRow<0)return;var r=rows[ddRow];
   r.c=p[0];r.n=p[1];r.g=p[6];r.u=guessUnit(p);r.km=SHOWKM?kmOf[p[0]]||'':'';if(!r.sl)r.sl=1;
@@ -108,9 +120,9 @@ document.addEventListener('mousedown',function(e){if(!dd.hidden&&!dd.contains(e.
 ov.querySelector('.sd-tw').addEventListener('scroll',closeDd);ov.querySelector('.sd-body').addEventListener('scroll',closeDd);
 $('sdAdd').onclick=function(){rows.push(newRow());build();save();var c=tb.lastChild.querySelector('.c');c.focus()};
 $('sdTen').oninput=function(){kh.ten=this.value;save()};$('sdDc').oninput=function(){kh.dc=this.value;save()};$('sdGc').oninput=function(){kh.gc=this.value;save()};
-$('sdClr').onclick=function(){if(!confirm('Xóa toàn bộ đơn đang soạn?'))return;rows=[newRow()];kh={ten:'',dc:'',gc:''};$('sdTen').value='';$('sdDc').value='';$('sdGc').value='';build();save()};
+$('sdClr').onclick=function(){if(!confirm('Xóa toàn bộ đơn đang soạn?'))return;rows=[newRow()];kh={ten:'',dc:'',gc:''};$('sdTen').value='';$('sdDc').value='';$('sdGc').value='';build();save();if(window.SDrefresh)window.SDrefresh()};
 btn.onclick=function(){$('sdTen').value=kh.ten;$('sdDc').value=kh.dc;$('sdGc').value=kh.gc||'';build();ov.hidden=false;document.body.style.overflow='hidden'};
-$('sdX').onclick=function(){closeDd();ov.hidden=true;document.body.style.overflow=''};
+$('sdX').onclick=function(){closeDd();ov.hidden=true;document.body.style.overflow='';if(window.SDrefresh)window.SDrefresh()};
 
 // ---- vẽ ảnh đơn
 function fit(ctx,s,w){if(ctx.measureText(s).width<=w)return s;while(s.length>1&&ctx.measureText(s+'…').width>w)s=s.slice(0,-1);return s+'…'}
@@ -166,4 +178,5 @@ $('sdDl').onclick=function(){
     setTimeout(function(){URL.revokeObjectURL(u)},4000);
   },'image/png');
 };
+if(window.SDrefresh)window.SDrefresh();
 })();

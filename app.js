@@ -24,8 +24,9 @@ function rank(g){var i=FIRST.indexOf(G[g]);return i<0?999:i}
 var gids=Object.keys(groups).map(Number).sort(function(a,b){return rank(a)-rank(b)||G[a].localeCompare(G[b],'vi')});
 var sel=$('grp');gids.forEach(function(g){var o=document.createElement('option');o.value=g;o.textContent=G[g]+' ('+groups[g].length+')';sel.appendChild(o)});
 
+function qtyOf(c){return window.SD?window.SD.qty(c):(cart[c]||0)}
 function card(it){
-  var p=it.p,q=cart[p[0]]||0,img=p[9]!=null;
+  var p=it.p,q=qtyOf(p[0]),img=p[9]!=null;
   var st=p[8]==null?'<span class="st no">Tồn kho: hỏi lại</span>':(p[8]>0?'<span class="st">Còn '+vn(p[8])+' '+(p[3]==='PCS'?'cái':esc(p[3].toLowerCase()))+'</span>':'<span class="st no">Tạm hết hàng</span>');
   var qc=[];if(p[3])qc.push('ĐVT: '+esc(p[3]));if(p[4])qc.push('QC bán: '+esc(p[4]));if(p[5])qc.push('Thùng: '+esc(p[5]));
   return '<article class="p" data-i="'+it.i+'">'+
@@ -68,12 +69,12 @@ Object.keys(cart).forEach(function(c){if(!byCode[c]||!(cart[c]>0))delete cart[c]
 
 function setQty(i,v){
   var p=items[i].p;v=Math.max(0,Math.round(v)||0);
-  if(v)cart[p[0]]=v;else delete cart[p[0]];save();
+  if(window.SD)window.SD.set(p[0],v);else{if(v)cart[p[0]]=v;else delete cart[p[0]];save()}
   var el=document.querySelector('.p[data-i="'+i+'"]');if(el)el.outerHTML=card(items[i]);cartUI();
 }
 $('list').addEventListener('click',function(e){
   var b=e.target.closest('button[data-a]'),art=e.target.closest('.p');if(!art)return;var i=+art.dataset.i,p=items[i].p;
-  if(b){var q=cart[p[0]]||0,s=step(p);setQty(i,b.dataset.a==='+'?q+s:q-s);return}
+  if(b){var q=qtyOf(p[0]),s=step(p);setQty(i,b.dataset.a==='+'?q+s:q-s);return}
   if(e.target.closest('.pi'))openLb(i);
 });
 $('list').addEventListener('change',function(e){if(e.target.dataset.a==='set'){var i=+e.target.closest('.p').dataset.i;setQty(i,parseInt(e.target.value,10))}});
@@ -170,4 +171,6 @@ sel.onchange=render;$('fkm').onchange=render;$('fst').onchange=render;$('q').add
 function resetF(){sel.value='';$('fkm').checked=false;$('fst').checked=false}
 resetF();window.addEventListener('pageshow',function(e){if(e.persisted){resetF();render()}});
 render();cartUI();
+window.SDrefresh=function(){var els=document.querySelectorAll('.p[data-i]');for(var k=0;k<els.length;k++){var i=+els[k].dataset.i;if(items[i])els[k].outerHTML=card(items[i])}};
+if(window.SD)window.SDrefresh();
 })();
