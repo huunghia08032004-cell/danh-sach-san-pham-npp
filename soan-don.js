@@ -85,7 +85,8 @@ function openDd(i,inp){
   dd.hidden=false;
 }
 function closeDd(){dd.hidden=true;ddRow=-1}
-function fillRow(r,p){r.c=p[0];r.n=p[1];r.g=p[6];r.u=guessUnit(p);r.km=SHOWKM?kmOf[p[0]]||'':''}
+function gOf(p){var v=NOKM?kmOf[p[0]]:'';return /^\d+(\.\d+)?$/.test(v||'')?Math.round(p[6]*(1-v/100)):p[6]}
+function fillRow(r,p){r.c=p[0];r.n=p[1];r.g=gOf(p);r.u=guessUnit(p);r.km=SHOWKM?kmOf[p[0]]||'':''}
 window.SD={
   qty:function(c){var t=0;rows.forEach(function(r){if(r.c===c)t+=(+r.sl||0)});return t},
   set:function(c,v){var p=byCode[c];if(!p)return;var r=null,k;
@@ -99,14 +100,14 @@ window.SD={
 };
 function pick(c){
   var p=byCode[c];if(!p||ddRow<0)return;var r=rows[ddRow];
-  r.c=p[0];r.n=p[1];r.g=p[6];r.u=guessUnit(p);r.km=SHOWKM?kmOf[p[0]]||'':'';if(!r.sl)r.sl=1;
+  r.c=p[0];r.n=p[1];r.g=gOf(p);r.u=guessUnit(p);r.km=SHOWKM?kmOf[p[0]]||'':'';if(!r.sl)r.sl=1;
   var i=ddRow;closeDd();build();
   var sl=tb.children[i].querySelector('.sl');sl.focus();sl.select();save();
 }
 tb.addEventListener('focusin',function(e){if(e.target.classList.contains('c')){e.target.select();openDd(+e.target.closest('tr').dataset.i,e.target)}else closeDd()});
 tb.addEventListener('input',function(e){
   var t=e.target,i=+t.closest('tr').dataset.i,r=rows[i];
-  if(t.classList.contains('c')){r.c=t.value.trim().toUpperCase();var p=byCode[r.c];if(p){r.n=p[1];r.g=p[6];r.u=guessUnit(p);r.km=SHOWKM?kmOf[p[0]]||'':'';tb.children[i].querySelector('.g').value=r.g;tb.children[i].querySelector('.u').value=r.u;tb.children[i].querySelector('.km').value=r.km||'';tb.children[i].querySelector('.nm').textContent=r.n}else{r.n='';tb.children[i].querySelector('.nm').textContent=''}setSk(i);openDd(i,t)}
+  if(t.classList.contains('c')){r.c=t.value.trim().toUpperCase();var p=byCode[r.c];if(p){r.n=p[1];r.g=gOf(p);r.u=guessUnit(p);r.km=SHOWKM?kmOf[p[0]]||'':'';tb.children[i].querySelector('.g').value=r.g;tb.children[i].querySelector('.u').value=r.u;tb.children[i].querySelector('.km').value=r.km||'';tb.children[i].querySelector('.nm').textContent=r.n}else{r.n='';tb.children[i].querySelector('.nm').textContent=''}setSk(i);openDd(i,t)}
   else if(t.classList.contains('sl')){r.sl=t.value===''?0:+t.value;setSk(i)}
   else if(t.classList.contains('u'))r.u=t.value.trim();
   else if(t.classList.contains('km'))r.km=t.value;
