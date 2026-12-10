@@ -141,3 +141,5 @@ h2 small{font-weight:500;color:var(--mut);font-size:13px}
 
 .sd-nk .sd-t td[data-l="KM %"],.sd-nk .sd-t th:nth-child(4){display:none}
 .sd-nk .sd-t td[data-l="Giá"]{grid-column:3}.sd-nk .sd-t td[data-l="Thành tiền"]{grid-column:4/6}
+
+.km-cond{margin:4px 0 0;padding-left:18px;list-style:disc}.km-cond li{margin:2px 0}
