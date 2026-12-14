@@ -38,7 +38,7 @@ if(!rows.length)rows=[newRow()];
 
 // ---- giao diện
 var btn=document.createElement('button');btn.type='button';btn.id='sdOpen';btn.className='sd-open';btn.textContent='📝 Soạn đơn';
-document.querySelector('.hd .wrap').appendChild(btn);
+(document.querySelector('.hd .wrap')||document.querySelector('.bar .row')).appendChild(btn);
 var tg=document.createElement('button');tg.type='button';tg.className='sd-open sd-km';tg.textContent='Khuyến mãi: '+(SHOWKM?'BẬT':'TẮT');
 tg.onclick=function(){try{localStorage.setItem('showKM',SHOWKM?'0':'1')}catch(e){}location.reload()};
 if(window.KM_MODE!=='off')document.querySelector('.hd .wrap').appendChild(tg);
