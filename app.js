@@ -10,6 +10,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
 function fold(s){return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d')}
 function kmBadge(k){return !k?'':(/%$/.test(k)?'−'+k:k.charAt(0).toUpperCase()+k.slice(1))}
 function kmText(k){return !k?'':(/%$/.test(k)?'KM: giảm '+k:'KM: '+k)}
+function kmVal(k){var m;if(!k)return 0;if(m=/^(\d+(?:[.,]\d+)?)\s*%$/.exec(k))return parseFloat(m[1].replace(',','.'));if(m=/mua\s*(\d+)\s*tặng\s*(\d+)/i.exec(k))return m[2]/(+m[1]+ +m[2])*100;return 0}
 function step(p){return typeof p[4]==='number'&&p[4]>0?p[4]:1}
 
 var items=SP.map(function(p,i){return {p:p,i:i,key:fold(p[0]+' '+p[1])}});
@@ -44,20 +45,30 @@ var visible=[];
 function render(){
   var q=fold($('q').value.trim()),g=sel.value,fk=$('fkm').checked,fs=$('fst').checked,terms=q.split(/\s+/).filter(Boolean);
   var html='',n=0;visible=[];
+  var byKM=$('srt')&&$('srt').value==='km'&&window.SHOW_KM;
+  var flat=[];
   gids.forEach(function(gid){
     if(g!==''&&String(gid)!==g)return;
     var list=groups[gid].filter(function(it){
       if(fk&&!it.p[7])return false; if(fs&&!(it.p[8]>0))return false;
       for(var k=0;k<terms.length;k++)if(it.key.indexOf(terms[k])<0)return false; return true});
-    if(!list.length)return; n+=list.length; list.forEach(function(it){visible.push(it.i)});
+    if(!list.length)return;
+    if(byKM){flat=flat.concat(list);return}
+    n+=list.length; list.forEach(function(it){visible.push(it.i)});
     html+='<section><h2>'+esc(G[gid])+' <small>'+list.length+' mã</small></h2><div class="grid">'+list.map(card).join('')+'</div></section>';
   });
+  if(byKM&&flat.length){
+    flat.sort(function(a,b){return kmVal(b.p[7])-kmVal(a.p[7])||a.i-b.i});
+    n=flat.length;flat.forEach(function(it){visible.push(it.i)});
+    html='<section><h2>Khuyến mãi cao → thấp <small>'+flat.length+' mã</small></h2><div class="grid">'+flat.map(card).join('')+'</div></section>';
+  }
   var act=[];if(g!=='')act.push('nhóm “'+G[+g]+'”');if(fk)act.push('“Có KM”');if(fs)act.push('“Còn hàng”');
   $('list').innerHTML=html||'<p class="empty">Không tìm thấy sản phẩm phù hợp'+(act.length?' (đang lọc '+act.join(', ')+')':'')+'. '+(act.length?'<button type="button" class="clr" id="clrF">Bỏ lọc, tìm trong tất cả</button>':'Nhắn Nghĩa để được hỗ trợ.')+'</p>';
   var cb=$('clrF');if(cb)cb.onclick=function(){sel.value='';$('fkm').checked=false;$('fst').checked=false;render()};
   $('cnt').textContent=n+' / '+SP.length+' sản phẩm';
 }
 
+if($('srt'))$('srt').addEventListener('change',render);
 function cartUI(){
   var codes=Object.keys(cart),t=0;
   codes.forEach(function(c){var it=byCode[c];if(it)t+=it.p[6]*cart[c]});
