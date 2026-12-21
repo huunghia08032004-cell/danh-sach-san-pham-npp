@@ -32,7 +32,7 @@ function card(it){
   var qc=[];if(p[3])qc.push('ĐVT: '+esc(p[3]));if(p[4])qc.push('QC bán: '+esc(p[4]));if(p[5])qc.push('Thùng: '+esc(p[5]));
   return '<article class="p" data-i="'+it.i+'">'+
     '<div class="pi">'+(img?'<img loading="lazy" src="img/t/'+p[9]+'.jpg" alt="'+esc(p[0])+'">':'<div class="no">Chưa có ảnh</div>')+
-      (p[7]?'<span class="bd">'+esc(kmBadge(p[7]))+'</span>':'')+'</div>'+
+      (p[7]?'<span class="bd">'+esc(kmBadge(p[7]))+'</span>':'')+(p[10]&&p[10].length?'<button type="button" class="hopb" data-hop="1">📦 Xem hộp</button>':'')+'</div>'+
     '<div class="pb"><div class="code">'+esc(p[0])+'</div><div class="nm">'+esc(p[1])+'</div>'+
       '<div class="qc">'+qc.join(' · ')+'</div>'+
       '<div class="pr"><small>Giá niêm yết</small>'+vn(p[6])+'đ</div>'+
@@ -86,17 +86,21 @@ function setQty(i,v){
 $('list').addEventListener('click',function(e){
   var b=e.target.closest('button[data-a]'),art=e.target.closest('.p');if(!art)return;var i=+art.dataset.i,p=items[i].p;
   if(b){var q=qtyOf(p[0]),s=step(p);setQty(i,b.dataset.a==='+'?q+s:q-s);return}
+  if(e.target.closest('[data-hop]')){openLb(i,1);return}
   if(e.target.closest('.pi'))openLb(i);
 });
 $('list').addEventListener('change',function(e){if(e.target.dataset.a==='set'){var i=+e.target.closest('.p').dataset.i;setQty(i,parseInt(e.target.value,10))}});
 
 /* Xem ảnh: lướt trái/phải sang sản phẩm khác trong danh sách đang hiển thị */
-var lbPos=0,lb=$('lb'),box=$('lbImg');
+var lbPos=0,lbSub=0,lb=$('lb'),box=$('lbImg');
 function stockTxt(p){return p[8]==null?'<span class="st no">Tồn kho: hỏi lại</span>':(p[8]>0?'<span class="st">Còn '+vn(p[8])+' '+(p[3]==='PCS'?'cái':esc(p[3].toLowerCase()))+'</span>':'<span class="st no">Tạm hết hàng</span>')}
 function showLb(){
   Z.s=1;Z.x=0;Z.y=0;mode='';
   var it=items[visible[lbPos]],p=it.p;
-  box.innerHTML=(p[9]!=null?'<img src="img/h/'+p[9]+'.jpg" alt="'+esc(p[0])+'">':'<div class="no">Chưa có ảnh</div>')+(p[7]?'<span class="bd">'+esc(kmBadge(p[7]))+'</span>':'');
+  var ex=p[10]||[],imgs=[p[9]].concat(ex);if(lbSub>=imgs.length)lbSub=0;var cur=imgs[lbSub];
+  box.innerHTML=(cur!=null?'<img src="img/h/'+cur+'.jpg" alt="'+esc(p[0])+'">':'<div class="no">Chưa có ảnh</div>')+(p[7]&&lbSub===0?'<span class="bd">'+esc(kmBadge(p[7]))+'</span>':'')+
+    (ex.length?'<div class="lb-tabs">'+imgs.map(function(s,k){return '<button type="button" data-sub="'+k+'"'+(k===lbSub?' class="on"':'')+'>'+(k===0?'Sản phẩm':'📦 Hộp')+'</button>'}).join('')+'</div>':'');
+  ex.forEach(function(s){(new Image()).src='img/h/'+s+'.jpg'});
   var qc=[];if(p[3])qc.push('ĐVT: '+esc(p[3]));if(p[4])qc.push('QC bán: '+esc(p[4]));if(p[5])qc.push('Thùng: '+esc(p[5]));
   $('lbInfo').innerHTML='<div class="code">'+esc(p[0])+'</div><div class="nm">'+esc(p[1])+'</div><div class="qc">'+qc.join(' · ')+'</div>'+
     '<div class="row2"><div class="pr"><small>Giá niêm yết</small>'+vn(p[6])+'đ</div>'+(p[7]?'<div class="km">'+esc(kmText(p[7]))+'</div>':'')+'</div>'+stockTxt(p);
@@ -104,14 +108,15 @@ function showLb(){
   $('lbPrev').disabled=lbPos<=0;$('lbNext').disabled=lbPos>=visible.length-1;
   [visible[lbPos-1],visible[lbPos+1]].forEach(function(j){if(j!=null&&items[j].p[9]!=null)(new Image()).src='img/h/'+items[j].p[9]+'.jpg'});
 }
-function openLb(i){lbPos=Math.max(0,visible.indexOf(i));showLb();lb.hidden=false;document.body.style.overflow='hidden';try{history.pushState({lb:1},'')}catch(e){}}
+function openLb(i,sub){lbSub=sub||0;lbPos=Math.max(0,visible.indexOf(i));showLb();lb.hidden=false;document.body.style.overflow='hidden';try{history.pushState({lb:1},'')}catch(e){}}
 function closeLb(fromPop){if(lb.hidden)return;zReset();lb.hidden=true;document.body.style.overflow='';
   var el=document.querySelector('.p[data-i="'+visible[lbPos]+'"]');if(el)el.scrollIntoView({block:'center'});
   if(!fromPop){try{if(history.state&&history.state.lb)history.back()}catch(e){}}}
 function go(d){var n=lbPos+d;if(n<0||n>=visible.length){box.style.transform='';return}
   box.style.transform='translateX('+(d>0?-40:40)+'px)';box.style.opacity='0';
-  setTimeout(function(){lbPos=n;showLb();box.classList.add('drag');box.style.transform='translateX('+(d>0?40:-40)+'px)';
+  setTimeout(function(){lbPos=n;lbSub=0;showLb();box.classList.add('drag');box.style.transform='translateX('+(d>0?40:-40)+'px)';
     requestAnimationFrame(function(){requestAnimationFrame(function(){box.classList.remove('drag');box.style.transform='';box.style.opacity='1'})})},150)}
+box.addEventListener('click',function(e){var b=e.target.closest('[data-sub]');if(!b)return;e.stopPropagation();lbSub=+b.dataset.sub;showLb()});
 $('lbPrev').onclick=function(e){e.stopPropagation();go(-1)};
 $('lbNext').onclick=function(e){e.stopPropagation();go(1)};
 $('lbX').onclick=function(){closeLb()};

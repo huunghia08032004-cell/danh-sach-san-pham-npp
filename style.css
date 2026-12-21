@@ -144,3 +144,8 @@ h2 small{font-weight:500;color:var(--mut);font-size:13px}
 .sd-nk .sd-t td[data-l="Giá"]{grid-column:3}.sd-nk .sd-t td[data-l="Thành tiền"]{grid-column:4/6}
 
 .km-cond{margin:4px 0 0;padding-left:18px;list-style:disc}.km-cond li{margin:2px 0}
+
+.hopb{position:absolute;left:6px;bottom:6px;border:0;background:rgba(17,18,22,.78);color:#fff;font:600 12px/1 inherit;font-family:inherit;padding:6px 9px;border-radius:999px;cursor:pointer}
+.lb-tabs{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:6px;background:rgba(17,18,22,.55);padding:4px;border-radius:999px;z-index:3}
+.lb-tabs button{border:0;background:transparent;color:#fff;font:600 13px/1 inherit;font-family:inherit;padding:8px 14px;border-radius:999px;cursor:pointer;pointer-events:auto}
+.lb-tabs button.on{background:#fff;color:#111}
