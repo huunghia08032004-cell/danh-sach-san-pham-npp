@@ -4,7 +4,7 @@ function vn(n){return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.')
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function fold(s){return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d')}
 var byCode={};SP.forEach(function(p){if(!byCode[p[0]])byCode[p[0]]=p});
-var IDX=SP.map(function(p){return{p:p,k:fold(p[0]+' '+p[1])}});
+var IDX=SP.map(function(p){return{p:p,k:fold(p[0]+' '+p[1]+(/^E?NS\d/i.test(p[0])?' nusign':''))}});
 var NOKM=window.KM_MODE==='off',SHOWKM=!!window.SHOW_KM&&!NOKM,KMS=window.KMS||[],kmOf={};
 SP.forEach(function(p,i){if(!(p[0] in kmOf))kmOf[p[0]]=String(KMS[i]||'').replace('%','').trim()});
 function guessUnit(p){

@@ -13,7 +13,9 @@ function kmText(k){return !k?'':(/%$/.test(k)?'KM: giảm '+k:'KM: '+k)}
 function kmVal(k){var m;if(!k)return 0;if(m=/^(\d+(?:[.,]\d+)?)\s*%$/.exec(k))return parseFloat(m[1].replace(',','.'));if(m=/mua\s*(\d+)\s*tặng\s*(\d+)/i.exec(k))return m[2]/(+m[1]+ +m[2])*100;return 0}
 function step(p){return typeof p[4]==='number'&&p[4]>0?p[4]:1}
 
-var items=SP.map(function(p,i){return {p:p,i:i,key:fold(p[0]+' '+p[1])}});
+// Mã NS…/ENS… là hàng Nusign: gõ "nusign" sẽ ra
+function brand(c){return /^E?NS\d/i.test(c)?' nusign':''}
+var items=SP.map(function(p,i){return {p:p,i:i,key:fold(p[0]+' '+p[1]+brand(p[0]))}});
 var cart={};try{cart=JSON.parse(localStorage.getItem('npp_cart')||'{}')||{}}catch(e){cart={}}
 function save(){try{localStorage.setItem('npp_cart',JSON.stringify(cart))}catch(e){}}
 
