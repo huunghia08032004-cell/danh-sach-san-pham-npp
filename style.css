@@ -149,3 +149,31 @@ h2 small{font-weight:500;color:var(--mut);font-size:13px}
 .lb-tabs{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:6px;background:rgba(17,18,22,.55);padding:4px;border-radius:999px;z-index:3}
 .lb-tabs button{border:0;background:transparent;color:#fff;font:600 13px/1 inherit;font-family:inherit;padding:8px 14px;border-radius:999px;cursor:pointer;pointer-events:auto}
 .lb-tabs button.on{background:#fff;color:#111}
+
+/* Sổ khách hàng */
+.kh-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.kh-b{font:inherit;font-size:14px;font-weight:700;border:1px solid var(--red);background:var(--red);color:#fff;border-radius:10px;padding:9px 13px;cursor:pointer}
+.kh-b.kh-l{background:#fff;color:var(--red)}
+.kh-x,.kh-t{font:inherit;font-size:14px;font-weight:600;border:0;background:none;color:#4a4a55;text-decoration:underline;text-underline-offset:3px;padding:9px 6px;cursor:pointer}
+.kh-x{margin-left:auto}
+.kh-ov{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:12px}
+.kh-box{background:#fff;width:100%;max-width:480px;max-height:calc(100dvh - 24px);border-radius:16px;display:flex;flex-direction:column;overflow:hidden}
+.kh-top{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid #eceef3;font-size:17px}
+.kh-top button{border:0;background:none;font-size:20px;cursor:pointer;padding:4px 8px}
+.kh-body{overflow:auto;padding:14px 16px 16px}
+.kh-c{display:block;width:100%;font:inherit;font-weight:700;border:0;border-radius:10px;background:var(--red);color:#fff;padding:12px;cursor:pointer;margin:4px 0 8px}
+.kh-c:disabled{opacity:.6}
+.kh-ck{display:flex;gap:8px;align-items:center;font-size:14px;margin:0 0 10px}
+.kh-ck input{width:18px;height:18px}
+.kh-gt{margin:0 0 12px;color:#4a4a55;font-size:14px}
+.kh-cb{margin:0 0 12px;font-size:13.5px;color:#8a4b00;background:#fff5e5;border-radius:10px;padding:9px 11px}
+.kh-loi{margin:0 0 10px;font-size:14px;font-weight:600;color:#b3151e}
+.kh-tim{width:100%;font:inherit;font-size:16px;padding:9px 12px;border:1px solid #d5d6dd;border-radius:10px;margin-bottom:6px}
+.kh-k{display:flex;align-items:flex-start;gap:6px;border-bottom:1px solid #eceef3;padding:4px 0}
+.kh-k>div{display:flex;white-space:nowrap}
+.kh-chon{flex:1;min-width:0;text-align:left;font:inherit;border:0;background:none;cursor:pointer;padding:8px 4px;border-radius:8px;overflow-wrap:anywhere}
+.kh-chon:hover{background:#fff3f3}
+.kh-chon b{display:block;font-size:15px;color:var(--ink)}.kh-chon span{display:block;font-size:13.5px;color:#4a4a55}.kh-chon em{display:block;font-style:normal;font-size:13px;color:#8a4b00}
+.kh-duoi{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:10px}
+.kh-gy .it span{color:#4a4a55}.kh-gy .it b{color:var(--ink);font-size:14.5px}
+@media(max-width:430px){.kh-bar{gap:6px}.kh-b{font-size:13px;padding:9px 9px}.kh-x{font-size:13px;padding:9px 2px}}
